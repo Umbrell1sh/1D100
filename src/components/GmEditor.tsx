@@ -53,6 +53,29 @@ export default function GmEditor({system,onChange}:Props)
                                             placeholder="描述"
                                             onChange={e => onChange(updateTag(system, ts.id, tag.id, { description: e.target.value }))}
                                         />
+
+                                        <select
+                                            value={tag.excludes?.[0] ?? ''}
+                                            onChange={e =>
+                                                onChange(updateTag(system, ts.id, tag.id, {
+                                                    excludes: e.target.value ? [e.target.value] : [],
+                                                }),
+                                            )
+                                        }
+                                    >
+
+                                        <option value="">无对立</option>
+                                        {system.tagSets.flatMap(x =>
+                                            x.tags
+                                                .filter(t => t.id !== tag.id)
+                                                .map(t => (
+                                                    <option key={t.id} value={t.id}>
+                                                        {x.name} / {t.label}
+                                                    </option>
+                                                )),
+                                        )}
+
+                                        </select>
                                         
                                         <select
                                             value={tag.cost ?.poolVariableId ?? ''}
