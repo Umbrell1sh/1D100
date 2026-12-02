@@ -53,6 +53,39 @@ export default function GmEditor({system,onChange}:Props)
                                             placeholder="描述"
                                             onChange={e => onChange(updateTag(system, ts.id, tag.id, { description: e.target.value }))}
                                         />
+                                        
+                                        <select
+                                            value={tag.cost ?.poolVariableId ?? ''}
+                                            onChange = {e => onChange(updateTag(system, ts.id, tag.id, { 
+                                                cost: e.target.value 
+                                                ? { poolVariableId: e.target.value, up: tag.cost?.up ?? 1 } : undefined }),
+                                            )
+                                        }
+                                        >
+                                            <option value="">无消耗</option>
+                                            {system.variableSets
+                                                .filter(s => s.kind === 'pool')
+                                                .flatMap(s => s.variables
+                                                .map(v => (
+                                                    <option key={v.id} value={v.id}>
+                                                        {v.name}
+                                                    </option>
+                                                )),
+                                                )}
+                                        </select>
+
+                                        {tag.cost && (
+                                            <input
+                                                type="number"
+                                                value={tag.cost.up}
+                                                onChange={e => onChange(
+                                                                    updateTag(system, ts.id, tag.id, { 
+                                                                        cost: { ...tag.cost!, up: Number(e.target.value) },
+                                                                     }),
+                                                                )
+                                                            }
+                                                        />
+                                                    )}
                                         <button onClick={() => onChange(removeTag(system, ts.id, tag.id))}>删除标签</button>
                                     </li>
                                 ))}
