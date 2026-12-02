@@ -1,6 +1,6 @@
 //模板数据修改层
 
-import type { GameSystem, Setkind, Variable, VariableSet } from "../types/system";
+import type { GameSystem, Setkind, Tag, TagSet, Variable, VariableSet } from "../types/system";
 
 function newId(prefix:string):string
 {
@@ -70,6 +70,77 @@ export function removeVariable(system: GameSystem, setId: string, variableId: st
         variableSets: system.variableSets.map(s =>
             s.id === setId
             ? {...s, variables: s.variables.filter(v => v.id !== variableId)}
+            : s,
+        ),
+    };
+}
+
+//添加标签集
+export function addTagSet(system: GameSystem, name = '新标签集'): GameSystem
+{
+    const set: TagSet = {id: newId('ts'), name, tags: []};
+    return {...system, tagSets: [...system.tagSets, set]};
+}
+
+//删除标签集
+export function removeTagSet(system: GameSystem, tagSetId: string): GameSystem
+{
+    return {...system, tagSets: system.tagSets.filter(s => s.id !== tagSetId)};
+}
+
+//更改标签集名称
+export function updateTagSet(
+    system: GameSystem,
+    tagSetId: string,
+    patch: Partial<Omit<TagSet, 'id' | 'tags'>>,
+): GameSystem{
+    return {
+        ...system,
+        tagSets: system.tagSets.map(s => s.id === tagSetId ? {...s, ...patch} : s)
+    };
+}
+
+//添加标签
+export function addTag(system: GameSystem, tagSetId: string, label = '新标签'): GameSystem
+{
+    return {
+        ...system,
+        tagSets: system.tagSets.map(s =>
+            s.id === tagSetId
+            ?{
+                ...s,
+                tags: [...s.tags, {id: newId('t'), label, description: '', effects: [], cost: undefined, excludes: []}]
+            }
+            : s,
+        ),
+    };
+}
+
+//更改标签
+export function updateTag(
+    system: GameSystem,
+    tagSetId: string,
+    tagId: string,
+    patch: Partial<Tag>,
+): GameSystem{
+    return{
+        ...system,
+        tagSets: system.tagSets.map(s =>
+            s.id === tagSetId
+            ? {...s, tags: s.tags.map((t) => (t.id === tagId ? {...t, ...patch} : t))}
+            : s,
+        ),
+    };
+}
+
+//删除标签
+export function removeTag(system: GameSystem, tagSetId: string, tagId: string): GameSystem
+{
+    return {
+        ...system,
+        tagSets: system.tagSets.map(s =>
+            s.id === tagSetId
+            ? {...s, tags: s.tags.filter(t => t.id !== tagId)}
             : s,
         ),
     };
