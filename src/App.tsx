@@ -2,6 +2,7 @@
 import { createSystem } from "./lib/system";
 import { loadTemplates,saveTemplates,type TemplateStore } from "./lib/storage";
 import type { GameSystem } from "./types/system";
+import { addVariable, addVariableSet, removeVariableSet, updateVariableSet } from "./lib/template";
 
 type Tab = 'sheet' | 'gm';
 
@@ -51,6 +52,14 @@ export default function App()
         setStore({...store,activeId:id});
     }
 
+    function updateActive(next: GameSystem)
+    {
+        setStore({
+            ...store,
+            templates: store.templates.map(t => t.id === next.id ? next : t),
+        });
+    }
+
     return(
         <>
             <header>
@@ -66,19 +75,35 @@ export default function App()
                 <button onClick={newTemplate}>新建模板</button>
                 <button onClick={removeactive}>删除模板</button>
 
-                <button onClick={() => setTab('sheet')}>玩家车卡</button>
-                <button onClick={() => setTab('gm')}>规则编辑</button>
+                <button onClick={() => setTab('sheet')}>玩家界面</button>
+                <button onClick={() => setTab('gm')}>GM界面</button>
             </header>
 
             <main>
                     {tab === 'gm'?(
                         <section>
-                            <h2>GM设置</h2>
-                            <p>下一步实现编辑功能</p>
+                            <h2>GM界面·规则设置</h2>
+                            <button onClick={() => updateActive(addVariableSet(active))}>添加集</button>
+
+                            <ul>
+                                {active.variableSets.map(set => (
+                                    <li key={set.id}>
+                                        <input
+                                            value={set.name}
+                                            onChange={e => updateActive(
+                                                updateVariableSet(active,set.id,{name:e.target.value})
+                                            )}
+                                        />
+                                        <span>({set.variables.length} 个变量)</span>
+                                        <button onClick={() => updateActive(addVariable(active,set.id))}>+ 变量</button>
+                                        <button onClick={() => updateActive(removeVariableSet(active,set.id))}>删除集</button>
+                                    </li>
+                                ))}
+                            </ul>
                         </section>
                     ):(
                         <section>
-                            <h2>玩家车卡</h2>
+                            <h2>玩家界面·车卡</h2>
                             <p>下一步实现车卡功能</p>
                         </section>
                     )}
