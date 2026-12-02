@@ -2,7 +2,7 @@
 import { createSystem } from "./lib/system";
 import { loadTemplates,saveTemplates,type TemplateStore } from "./lib/storage";
 import type { GameSystem } from "./types/system";
-import { addVariable, addVariableSet, removeVariableSet, updateVariableSet } from "./lib/template";
+import GmEditor from "./components/GmEditor";
 
 type Tab = 'sheet' | 'gm';
 
@@ -81,29 +81,10 @@ export default function App()
 
             <main>
                     {tab === 'gm'?(
-                        <section>
-                            <h2>GM界面·规则设置</h2>
-                            <button onClick={() => updateActive(addVariableSet(active))}>添加集</button>
-
-                            <ul>
-                                {active.variableSets.map(set => (
-                                    <li key={set.id}>
-                                        <input
-                                            value={set.name}
-                                            onChange={e => updateActive(
-                                                updateVariableSet(active,set.id,{name:e.target.value})
-                                            )}
-                                        />
-                                        <span>({set.variables.length} 个变量)</span>
-                                        <button onClick={() => updateActive(addVariable(active,set.id))}>+ 变量</button>
-                                        <button onClick={() => updateActive(removeVariableSet(active,set.id))}>删除集</button>
-                                    </li>
-                                ))}
-                            </ul>
-                        </section>
+                        <GmEditor system={active} onChange={updateActive}/>
                     ):(
                         <section>
-                            <h2>玩家界面·车卡</h2>
+                            <h2>玩家界面·车卡人物</h2>
                             <p>下一步实现车卡功能</p>
                         </section>
                     )}
