@@ -86,6 +86,59 @@ export default function GmEditor({system,onChange}:Props)
                                                             }
                                                         />
                                                     )}
+
+                                        {tag.effects?.map((eff, i) =>(
+                                            <span key={i}>
+                                                <select
+                                                    value={eff.variableId}
+                                                    onChange={e => 
+                                                        onChange(
+                                                            updateTag(system, ts.id, tag.id, {
+                                                                effects: (tag.effects ?? []).map((x,j) =>
+                                                                    j === i ? {...x, variableId: e.target.value } : x,
+                                                            ),
+                                                        }),
+                                                    )
+                                                }
+                                            >
+                                                <option value=''>选择变量</option>
+                                                {system.variableSets
+                                                    .filter(s => s.kind !== 'pool')
+                                                    .flatMap(s =>
+                                                        s.variables.map(v => (
+                                                            <option key={v.id} value={v.id}>
+                                                                {s.name} / {v.name}
+                                                            </option>
+                                                        )),
+                                                    )}
+                                            </select>
+                                            <input
+                                                type="number"
+                                                value={eff.delta}
+                                                onChange={e => 
+                                                    onChange(
+                                                        updateTag(system, ts.id, tag.id, {
+                                                            effects: (tag.effects ?? []).map((x,j) =>
+                                                                j === i ? {...x, delta: Number(e.target.value) } : x,
+                                                            ),
+                                                        }),
+                                                    )
+                                                }
+                                            />
+                                                    </span>
+                                                    ))}
+                                                    <button
+                                                        onClick={() => 
+                                                            onChange(
+                                                                updateTag(system, ts.id, tag.id, {
+                                                                    effects: [...(tag.effects ?? []), {
+                                                                        variableId: '', delta: 1}],
+                                                                }),
+                                                            )
+                                                        }
+                                                    >
+                                                        添加效果
+                                                    </button>
                                         <button onClick={() => onChange(removeTag(system, ts.id, tag.id))}>删除标签</button>
                                     </li>
                                 ))}
