@@ -1,6 +1,6 @@
 //模板数据修改层
 
-import type { GameSystem, Setkind, Tag, TagSet, Variable, VariableSet } from "../types/system";
+import type { GameSystem, Setkind, Tag, TagSet, Variable, VariableSet, FieldDef, FieldType } from "../types/system";
 
 function newId(prefix:string):string
 {
@@ -143,5 +143,41 @@ export function removeTag(system: GameSystem, tagSetId: string, tagId: string): 
             ? {...s, tags: s.tags.filter(t => t.id !== tagId)}
             : s,
         ),
+    };
+}
+
+//字段
+export function addField(
+    system: GameSystem,
+    group = '属性',
+    label = '新字段',
+    type: FieldType = 'number',
+    ): GameSystem{
+        return {
+            ...system,
+            fields: [...system.fields, {id: newId('f'), label, group, type}],
+        };
+    }
+
+    //更改字段
+    export function updateField(
+        system: GameSystem,
+        fieldId: string,
+        patch: Partial<FieldDef>,
+    ): GameSystem{
+        return{
+            ...system,
+            fields: system.fields.map((f) => (f.id === fieldId ? {...f, ...patch} : f))
+        };
+    }
+
+//删除字段
+export function removeField(
+    system: GameSystem,
+    fieldId: string
+    ): GameSystem{
+    return{
+        ...system,
+        fields: system.fields.filter(f => f.id !== fieldId)
     };
 }
