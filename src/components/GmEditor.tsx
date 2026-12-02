@@ -1,6 +1,6 @@
 import type { GameSystem } from "../types/system";
 import { addVariable, addVariableSet, removeVariable, removeVariableSet, updateVariable, updateVariableSet } from "../lib/template";
-
+import { addTag, addTagSet, removeTag, removeTagSet, updateTag, updateTagSet } from "../lib/template";
 interface Props
 {
     system:GameSystem;
@@ -29,6 +29,38 @@ export default function GmEditor({system,onChange}:Props)
                             </li>
                           ))}
                     </ul>
+
+                    <h2>标签集</h2>
+                    <button onClick={() => onChange(addTagSet(system))}>添加标签集</button>
+
+                    {system.tagSets.map(ts => (
+                        <div key={ts.id} style={{border:'1px solid #999',marginTop: 10,padding:10}}>
+                            <input
+                                value={ts.name}
+                                onChange={e => onChange(
+                                    updateTagSet(system,ts.id,{name:e.target.value})
+                                )}
+                            />
+                            <ul>
+                                {ts.tags.map(tag => (
+                                    <li key={tag.id}>
+                                        <input
+                                            value={tag.label}
+                                            onChange={e => onChange(updateTag(system, ts.id, tag.id, { label: e.target.value }))}
+                                        />
+                                        <input
+                                            value={tag.description ?? ''}
+                                            placeholder="描述"
+                                            onChange={e => onChange(updateTag(system, ts.id, tag.id, { description: e.target.value }))}
+                                        />
+                                        <button onClick={() => onChange(removeTag(system, ts.id, tag.id))}>删除标签</button>
+                                    </li>
+                                ))}
+                            </ul>
+
+                            <button onClick={() => onChange(addTag(system, ts.id))}>添加标签</button>
+                        </div>
+                        ))}
             </section>
          );
 }
